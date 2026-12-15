@@ -142,7 +142,7 @@ The live website is available at http://3.27.237.83/.
 | HTTP verification | Included as the final Jenkins pipeline stage |
 | Terraform formatting | Passed GitHub Actions |
 | Terraform validation | Passed GitHub Actions |
-| Docker Compose | Configuration examples committed; runtime/config validation still to be recorded |
+| Docker Compose | Development and production configuration checks passed in GitHub Actions; no containers were started by these checks |
 | GitHub webhook | Requires final endpoint, network and push-trigger test |
 | Live website | Previously confirmed accessible by the project owner |
 
