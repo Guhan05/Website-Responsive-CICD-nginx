@@ -2,21 +2,36 @@
 - name: Configure Docker and deploy the website
   hosts: localhost
   connection: local
-  become: true
   gather_facts: false
 
   tasks:
-    - name: Install Docker
+    - name: Check whether Docker is installed
+      command: docker --version
+      register: docker_check
+      failed_when: false
+      changed_when: false
+
+    - name: Install Docker when missing
       apt:
         name: docker.io
         state: present
         update_cache: true
+      become: true
+      when: docker_check.rc != 0
 
-    - name: Ensure Docker service is enabled and running
+    - name: Check whether Docker service is active
+      command: systemctl is-active docker
+      register: docker_service
+      failed_when: false
+      changed_when: false
+
+    - name: Start and enable Docker when inactive
       service:
         name: docker
         state: started
         enabled: true
+      become: true
+      when: docker_service.stdout != "active"
 
     - name: Pull application image from Docker Hub
       command: docker pull {{ image_name }}:{{ image_tag }}
