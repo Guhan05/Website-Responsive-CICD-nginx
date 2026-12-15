@@ -22,7 +22,7 @@ Do not show credentials, access tokens, private keys or other secrets.
 Show the public Docker Hub repository and its versioned image tags. If time permits, show the running website container in the EC2 terminal using docker ps. Do not display sensitive terminal history or credentials.
 
 ## 3:10–3:40 — Terraform and Compose
-Show the Terraform files and the GitHub Actions validation run. Show the Compose environment examples. State clearly which items have been validated and which deployment steps were intentionally not applied.
+Show the Terraform files and the GitHub Actions validation run. Show the Compose environment examples and the successful GitHub Actions validation run. State clearly that the Compose files were validated without starting containers and that Terraform was not applied to avoid creating duplicate infrastructure.
 
 ## 3:40–4:00 — Conclusion
 "The pipeline automates Docker image creation, publishing, deployment and HTTP verification. This project helped me gain practical experience with cloud infrastructure, containers, configuration management and CI/CD."
