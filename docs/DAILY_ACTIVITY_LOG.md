@@ -15,7 +15,8 @@
 | 19 November 2026 | Launched the AWS EC2 environment and connected to the Ubuntu server through SSH. Audited the host using Linux commands including `lsb_release`, `lscpu`, `free`, `df`, `whoami` and `uptime` to inspect the operating system, CPU, memory, disk and user context. | Confirmed server access and recorded the initial host configuration. |
 | 20 November 2026 | Configured Git remotes and branch tracking; explored the repository and website files; inspected the Nginx web root; checked local and EC2 website responses; reviewed file permissions; installed `rsync`; and began preparing SSH access for GitHub Actions. | Confirmed HTTP 200 responses and prepared the deployment environment for automation. |
 | 22 November 2026 | Reviewed the CI/CD deployment approach and generated and verified a separate SSH key pair for GitHub Actions-to-EC2 authentication. | Prepared the key-based authentication material for automated deployment. |
-| 15 December 2026 | Configured and tested the GitHub push webhook to Jenkins. A push to the `main` branch triggered Jenkins Build #11, which completed successfully. Disabled Poll SCM after verifying event-driven triggering. Reviewed the public Docker Hub tags, finalized project documentation, and prepared the report and demo submission materials. | Verified webhook-triggered CI/CD execution. Jenkins remained accessible. The report and demo materials were prepared for final review. |
+| 15 December 2026 | Configured and tested the GitHub push webhook to Jenkins. A push to the `main` branch triggered Jenkins Build #11, which completed successfully. Disabled Poll SCM after verifying event-driven triggering. Reviewed the public Docker Hub tags and prepared the report and demo submission materials. | Verified webhook-triggered CI/CD execution. Jenkins remained accessible, and the submission materials were ready for final review. |
+| 16 December 2026 | Completed the final demo-video edit and compressed the recording to approximately 94 MB with a runtime of 4 minutes 14 seconds. Updated the activity log and performed the final review of the project documentation and submission requirements. | The demo video meets the specified 2–5 minute duration and under-100-MB file-size limits. Project documentation and activity records were finalized. |
 
 ## Implementation milestones with no individually verified completion date
 
@@ -39,8 +40,8 @@ The following work is part of the delivered project, but the exact date of each 
 - Docker Hub tags are visible in the public repository view. The repository overview is not currently populated; image tags remain available for inspection.
 - Terraform configuration passed automated formatting and validation checks, but Terraform was **not applied** to create the currently running EC2 instance.
 - Docker Compose development and production configurations passed CI validation. Those checks validated configuration and did not start separate Compose containers.
-- The demo video has been compressed to 94 MB, but its duration is still approximately 5.4 minutes. It must be trimmed to less than 5 minutes before submission.
+- The final demo video is approximately 4 minutes 14 seconds long and 94 MB, meeting the assignment's stated duration and file-size limits.
 
-## Final pending item
+## Project completion
 
-Trim the demo video to a duration below 5 minutes while keeping the file below 100 MB, then perform the final submission checks.
+Project implementation, documentation, activity-log updates and demo-video preparation were completed on **16 December 2026**. The internship submission itself has not been marked as submitted in this log.
