@@ -1,0 +1,29 @@
+
+---
+- name: Deploy website using Docker
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Stop existing website container
+      command: docker rm -f website-container
+      register: remove_container
+      failed_when: false
+      changed_when: remove_container.rc == 0
+
+    - name: Deploy updated website container
+      command: >
+        docker run -d
+        --name website-container
+        --restart unless-stopped
+        -p 80:80
+        {{ image_name }}:{{ image_tag }}
+
+    - name: Verify running container
+      command: docker ps
+      register: container_status
+
+    - name: Display deployment status
+      debug:
+        var: container_status.stdout
