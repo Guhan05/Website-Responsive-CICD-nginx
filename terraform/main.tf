@@ -36,8 +36,7 @@ data "aws_ami" "ubuntu" {
 resource "aws_security_group" "website" {
   name        = "website-cicd-terraform-sg"
   description = "HTTP access and administrator-restricted SSH"
-  
-  ingress {
+\n  ingress {
     description = "Public website HTTP"
     from_port   = 80
     to_port     = 80
