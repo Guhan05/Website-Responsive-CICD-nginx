@@ -20,7 +20,7 @@ The current training deployment uses **one Ubuntu EC2 instance** for Jenkins, Do
 ```mermaid
 flowchart TB
     DEV[Developer] -->|Push to main| GH[GitHub]
-    GH -->|SCM polling configured| J[Jenkins]
+    GH -->|Push webhook| J[Jenkins]
     subgraph EC2[Single Ubuntu EC2 instance]
       J -->|Build image| D[Docker Engine]
       J -->|Run playbook| A[Ansible]
@@ -123,11 +123,11 @@ The current website deployment uses an Ubuntu 24.04 LTS EC2 instance in Sydney (
 
 Keep SSH and Jenkins administrative access restricted. The public website is available at http://3.27.237.83/.
 
-## Trigger configuration and verification status
+## GitHub webhook trigger and verification
 
-The Jenkins job currently has Poll SCM configured with schedule `H/2 * * * *`. Poll SCM checks the repository periodically; it is **not** a GitHub webhook.
+The GitHub repository is configured to send push-event webhooks to the Jenkins endpoint at `/github-webhook/`. The webhook is active and a push to `main` successfully triggered Jenkins build **#11**. The build completed with **SUCCESS** and Jenkins identified its cause as **Started by GitHub push**.
 
-GitHub webhook delivery to Jenkins still needs to be configured and tested before webhook-based triggering can be claimed as complete. A successful test must show a push to `main` triggering a new Jenkins build through the webhook delivery.
+Poll SCM has been disabled, so the job relies on the GitHub push webhook rather than periodic source-control polling. Jenkins UI access remains restricted to the administrator's IP; webhook traffic is permitted through the configured GitHub source ranges.
 
 ## Repository layout
 
