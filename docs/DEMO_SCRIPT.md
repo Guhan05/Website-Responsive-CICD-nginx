@@ -13,8 +13,8 @@ Open https://github.com/Guhan05/Website-Responsive-CICD-nginx. Show the Dockerfi
 
 Explain that Terraform configuration is included and validated, but was not applied to create a duplicate EC2 instance.
 
-## 1:35–2:35 — Jenkins pipeline
-Open the Website-CICD-Pipeline job and show the latest successful build. Open its stage view or console output and show the image build, Docker Hub push, Ansible deployment and HTTP verification.
+## 1:35–2:35 — Jenkins pipeline and webhook
+Open the Website-CICD-Pipeline job and show successful build #11. Show that its cause is “Started by GitHub push”, then open its stage view or console output and show the image build, Docker Hub push, Ansible deployment and HTTP verification. If possible, briefly show the active GitHub push webhook and that Poll SCM is disabled.
 
 Do not show credentials, access tokens, private keys or other secrets.
 
@@ -32,5 +32,5 @@ Show the Terraform files and the GitHub Actions validation run. Show the Compose
 - Video duration is between 2 and 5 minutes.
 - File format is MP4, WebM or MOV.
 - File size is below 100 MB.
-- The video shows the live site and the latest successful Jenkins build.
+- The video shows the live site, successful webhook-triggered Jenkins build #11 and pipeline stages.
 - No passwords, tokens, private keys or other secrets are visible.
