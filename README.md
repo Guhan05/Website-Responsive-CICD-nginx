@@ -1,329 +1,165 @@
-# CI/CD Pipeline for a Responsive Website Using Jenkins, Docker, Ansible and AWS
+# Responsive Website CI/CD using Jenkins, Docker, Ansible and AWS
 
-## 1. Project Overview
+## Project overview
 
-This project demonstrates an automated Continuous Integration and Continuous Deployment (CI/CD) workflow for deploying a responsive static website on an AWS EC2 instance.
+This project automates the container build and deployment of a responsive static website. Nginx serves the website inside Docker; Jenkins builds and publishes versioned images to Docker Hub; Ansible replaces the running container; and Jenkins verifies the HTTP response.
 
-The application is packaged into a Docker container using Nginx as the web server. Jenkins manages the pipeline, while Ansible automates the deployment of the Docker container on the EC2 host.
+The current training deployment uses **one Ubuntu EC2 instance** for Jenkins, Docker, Ansible and the website. Ansible connects locally to that host. This keeps the training deployment simple and avoids maintaining a second server.
 
-The project uses a simplified single-server architecture in which Jenkins, Docker, Ansible and the deployed website run on the same Ubuntu EC2 instance.
-
-### Project Links
+## Project links
 
 | Resource | Link |
 |---|---|
-| GitHub Repository | https://github.com/Guhan05/Website-Responsive-CICD-nginx |
-| Live Website | http://3.27.237.83/ |
-| Cloud Platform | AWS EC2 |
-| Deployment Region | Sydney (`ap-southeast-2`) |
+| Source repository | https://github.com/Guhan05/Website-Responsive-CICD-nginx |
+| Live website | http://3.27.237.83/ |
+| Docker Hub image | https://hub.docker.com/r/guhan05/website-responsive-cicd-nginx |
+| AWS region | ap-southeast-2 (Sydney) |
 
-## 2. Objectives
-
-- Host a responsive static website on AWS EC2.
-- Package the website using Docker.
-- Automate the build and deployment process using Jenkins.
-- Use Ansible to manage container deployment.
-- Configure source code integration with GitHub.
-- Verify the deployed application through HTTP checks.
-- Reduce manual deployment steps through pipeline automation.
-
-## 3. Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| AWS EC2 | Cloud infrastructure |
-| Ubuntu Server 24.04 LTS | Host operating system |
-| Git and GitHub | Source code management |
-| Jenkins | CI/CD pipeline automation |
-| Docker | Application containerization |
-| Docker Compose | Container orchestration utility installed on the host |
-| Ansible | Deployment automation |
-| Nginx | Web server |
-| Mermaid | Architecture and workflow documentation |
-
-## 4. System Architecture
-
-The project follows a single-EC2 deployment architecture.
+## Architecture
 
 ```mermaid
 flowchart TB
-    DEV["Developer"]
-    GH["GitHub Repository<br/>main branch"]
-    EC2["AWS EC2 Instance<br/>Ubuntu 24.04"]
-    
-    subgraph HOST["Single EC2 Host"]
-        J["Jenkins<br/>Port 8081"]
-        D["Docker Engine"]
-        A["Ansible Playbook"]
-        C["Website Container<br/>Nginx"]
+    DEV[Developer] -->|Push to main| GH[GitHub]
+    GH -->|SCM polling configured| J[Jenkins]
+    subgraph EC2[Single Ubuntu EC2 instance]
+      J -->|Build image| D[Docker Engine]
+      J -->|Run playbook| A[Ansible]
+      A -->|Pull image and replace container| D
+      D --> N[Nginx website container]
     end
-    
-    USER["Website Visitor"]
-    
-    DEV -->|"Push code changes"| GH
-    GH -->|"SCM polling"| J
-    J -->|"Build image"| D
-    J -->|"Run deployment playbook"| A
-    A -->|"Replace and start container"| D
-    D --> C
-    USER -->|"HTTP :80"| C
+    V[Website visitor] -->|HTTP port 80| N
+    J -->|Push versioned tags| DH[Docker Hub]
 ```
 
-### Architecture Explanation
+## Technology stack
 
-1. A developer pushes source code changes to the GitHub repository.
-2. Jenkins checks the configured GitHub repository and monitors the `main` branch using Poll SCM.
-3. Jenkins checks Docker availability and builds a new Docker image.
-4. Ansible executes the deployment playbook locally on the EC2 instance.
-5. The existing website container is removed and a new container is started.
-6. Nginx serves the website through HTTP port 80.
+- AWS EC2 — cloud virtual machine
+- Ubuntu Server 24.04 LTS — host operating system
+- Git and GitHub — source control
+- Jenkins — declarative CI/CD pipeline
+- Docker and Docker Compose — container image and environment configuration
+- Docker Hub — image registry
+- Ansible — deployment automation
+- Nginx — static website server
+- Terraform — reusable EC2 and security-group configuration
 
-## 5. CI/CD Pipeline Workflow
+## Pipeline stages
 
-The Jenkins pipeline automates the build, deployment and verification stages.
+The Jenkins job is named `Website-CICD-Pipeline` and reads the `Jenkinsfile` from the `main` branch.
 
-```mermaid
-flowchart TD
-    A([Start])
-    B["Code pushed to GitHub"]
-    C["Jenkins detects changes<br/>using Poll SCM"]
-    D["SCM checkout"]
-    E["Verify Docker installation"]
-    F["Build Docker image"]
-    G["Execute Ansible playbook"]
-    H["Remove previous container"]
-    I["Start updated container"]
-    J["Verify deployment using HTTP request"]
-    K{"Deployment successful?"}
-    L["Pipeline SUCCESS"]
-    M["Pipeline FAILURE<br/>Inspect console output"]
-    N([End])
+1. Jenkins checks out the configured repository.
+2. Docker availability is checked.
+3. A Docker image is built and tagged with the Jenkins build number.
+4. Jenkins authenticates to Docker Hub using the Jenkins credential ID `dockerhub-credentials`.
+5. The versioned image and `latest` tag are pushed to Docker Hub.
+6. Ansible pulls the selected image, removes the previous website container and starts the new container.
+7. Jenkins runs an HTTP request against localhost to verify the deployment.
 
-    A --> B --> C --> D --> E --> F --> G
-    G --> H --> I --> J --> K
-    K -->|Yes| L --> N
-    K -->|No| M --> N
-```
+The latest pipeline run reported **Finished: SUCCESS**. The pipeline includes an HTTP verification stage.
 
-### Jenkins Pipeline Stages
+## Docker
 
-| Stage | Description |
-|---|---|
-| Checkout | Source code is checked out by Jenkins SCM configuration before pipeline execution. |
-| Verify Docker | Checks Docker availability using `docker --version`. |
-| Build Docker Image | Builds the website image using the Dockerfile and Jenkins build number. |
-| Deploy using Ansible | Executes the Ansible playbook to replace and start the website container. |
-| Verify Deployment | Uses `curl` to verify that the website responds successfully over HTTP. |
-
-## 6. Repository Structure
-
-```text
-Website-Responsive-CICD-nginx/
-│
-├── ansible/
-│   └── deploy.yml
-│
-├── css/
-├── images/
-├── js/
-│
-├── Dockerfile
-├── Jenkinsfile
-├── index.html
-├── home2.html
-├── home3.html
-└── README.md
-```
-
-The website's static files and supporting assets are copied into the Nginx document root during Docker image creation.
-
-## 7. Docker Configuration
-
-The Dockerfile uses the official Nginx image as its base.
+The Dockerfile uses the official Nginx image and copies the website files into Nginx's document root.
 
 ```dockerfile
 FROM nginx:latest
-
 COPY . /usr/share/nginx/html/
-
 EXPOSE 80
-
 CMD ["nginx", "-g", "daemon off;"]
 ```
 
-### Explanation
+The image repository is `guhan05/website-responsive-cicd-nginx`. Docker Hub credentials are stored in Jenkins; no access token is committed to this repository.
 
-- `FROM nginx:latest`: Uses the official Nginx image.
-- `COPY`: Copies website files into the Nginx document root.
-- `EXPOSE 80`: Documents the container's HTTP port.
-- `CMD`: Starts Nginx in the foreground.
+## Ansible
 
-The website is served from `/usr/share/nginx/html/` inside the container.
+The playbook is at `ansible/deploy.yml`. It checks Docker availability, pulls the image and tag supplied by Jenkins, removes the previous `website-container`, starts the replacement with host port 80 mapped to container port 80, and reports the running container.
 
-## 8. Ansible Deployment
+The playbook uses a local connection because Jenkins and the application container run on the same EC2 host. On a fresh host, the conditional Docker installation/start tasks require appropriate privilege escalation.
 
-The Ansible playbook is located at `ansible/deploy.yml`.
+## Docker Compose: environment examples
 
-It performs the following operations:
+The Compose definition is in `docker-compose.yml`. It reads the image, tag, container name and host port from environment variables.
 
-1. Removes the existing website container if one is present.
-2. Starts a new container using the image and tag supplied by Jenkins.
-3. Configures the container to restart automatically.
-4. Maps host port 80 to container port 80.
-5. Checks the running container status.
+- Development example: `.env.development.example` (port 8080, container name website-development)
+- Production example: `.env.production.example` (port 80, container name website-production)
+- General template: `.env.example`
 
-The deployment uses a local Ansible connection because Jenkins and the website container are hosted on the same EC2 instance.
+Example configuration validation (does not start or change containers):
 
-### Deployment Flow
-
-```mermaid
-sequenceDiagram
-    participant J as Jenkins
-    participant A as Ansible
-    participant D as Docker
-    participant N as Nginx Container
-
-    J->>A: Execute deploy.yml with image name and tag
-    A->>D: Remove existing website-container
-    A->>D: Run updated Docker image
-    D->>N: Start container on port 80
-    A->>D: Check running containers
-    D-->>A: Container status
-    A-->>J: Deployment result
-    J->>J: Verify HTTP response
+```bash
+docker compose --env-file .env.development.example config --quiet
+docker compose --env-file .env.production.example config --quiet
 ```
 
-## 9. AWS Infrastructure and Configuration
+To start either environment, first ensure its selected host port is available. Do not start the production example on the live EC2 host while the existing website container is using port 80.
 
-The application is deployed on an AWS EC2 virtual machine.
+## Terraform
 
-| Configuration | Value |
-|---|---|
-| Cloud Provider | Amazon Web Services |
-| Service | EC2 |
-| Region | Asia Pacific (Sydney) |
-| Region Code | `ap-southeast-2` |
-| Operating System | Ubuntu Server 24.04 LTS |
-| Instance Type | `t3.small` |
-| vCPUs | 2 |
-| Memory | 2 GiB |
-| Root Storage | 20 GiB gp3 |
-| Website Port | 80 |
-| Jenkins Port | 8081 |
+Terraform configuration is in `terraform/`:
 
-### Network Access
+- `main.tf` — Ubuntu AMI lookup, security group and EC2 instance
+- `variables.tf` — region, instance type, key pair and administrator CIDR
+- `user_data.sh` — installs and enables Docker
+- `outputs.tf` — instance ID, public IP and website URL
+- `terraform.tfvars.example` — example inputs
 
-| Port | Service | Access |
+The security group allows public HTTP on port 80 and restricts SSH port 22 to a single administrator IPv4 address (/32). Configure the variables and AWS credentials before validation.
+
+**Important:** The currently running training EC2 instance was created separately and has not been imported into Terraform state. Applying this configuration would create an additional EC2 instance. To avoid unexpected AWS charges and duplicate infrastructure, the configuration has been committed for review but has not been applied to the live account.
+
+Validation commands are documented in `terraform/README.md`.
+
+## AWS deployment
+
+The current website deployment uses an Ubuntu 24.04 LTS EC2 instance in Sydney (`ap-southeast-2`). The host uses a `t3.small` instance and a 20 GiB gp3 root volume.
+
+| Port | Purpose | Intended access |
 |---|---|---|
-| 22 | SSH | Restrict to administrator's IP |
-| 80 | HTTP / Nginx | Public access |
-| 8081 | Jenkins | Restrict to administrator's IP |
+| 22 | SSH | Administrator IP only |
+| 80 | Website HTTP | Public |
+| 8081 | Jenkins UI | Administrator IP only |
 
-Jenkins and SSH administrative interfaces should not be exposed publicly. The security group should permit administrative access only from trusted IP addresses.
+Keep SSH and Jenkins administrative access restricted. The public website is available at http://3.27.237.83/.
 
-## 10. Jenkins Configuration
+## Trigger configuration and verification status
 
-The Jenkins pipeline is configured as a Pipeline job.
+The Jenkins job currently has Poll SCM configured with schedule `H/2 * * * *`. Poll SCM checks the repository periodically; it is **not** a GitHub webhook.
 
-| Setting | Configuration |
-|---|---|
-| Job Name | `Website-CICD-Pipeline` |
-| Source Repository | GitHub repository URL |
-| Branch | `*/main` |
-| Pipeline Script | `Jenkinsfile` |
-| Trigger | Poll SCM |
-| Polling Schedule | `H/2 * * * *` |
+GitHub webhook delivery to Jenkins still needs to be configured and tested before webhook-based triggering can be claimed as complete. A successful test must show a push to `main` triggering a new Jenkins build through the webhook delivery.
 
-Poll SCM periodically checks the configured source repository for changes. When changes are detected, Jenkins can initiate a new pipeline build.
-
-The Jenkins service is installed directly on the Ubuntu EC2 host rather than running inside a Docker container.
-
-## 11. Deployment and Verification
-
-The following checks are used to verify the deployment.
-
-### Check Docker
-
-```bash
-docker --version
-```
-
-### Check Running Containers
-
-```bash
-sudo docker ps
-```
-
-### Check Website Response
-
-```bash
-curl -I http://localhost/
-```
-
-### Expected HTTP Response
+## Repository layout
 
 ```text
-HTTP/1.1 200 OK
-Server: nginx
+.
+├── ansible/
+│   └── deploy.yml
+├── terraform/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   ├── user_data.sh
+│   └── README.md
+├── css/
+├── images/
+├── js/
+├── Dockerfile
+├── Jenkinsfile
+├── docker-compose.yml
+├── .env.example
+├── .env.development.example
+├── .env.production.example
+└── README.md
 ```
 
-### Access the Live Website
+## Security and operational notes
 
-Open the following URL in a browser:
+- Never commit AWS credentials, Docker Hub tokens, Jenkins secrets or Terraform state.
+- Store registry credentials in Jenkins Credentials.
+- Restrict SSH and Jenkins UI access to trusted administrator addresses.
+- Expose only required application ports.
+- Review AWS billing and resource usage regularly.
+- Do not apply Terraform without reviewing the plan and confirming the cost and resource impact.
 
-http://3.27.237.83/
+## Author
 
-The website is served by the Nginx container running on the EC2 instance.
-
-## 12. Security Considerations
-
-- Administrative SSH access should be restricted to trusted IP addresses.
-- Jenkins access should be restricted to authorized users and trusted IP addresses.
-- AWS security groups should expose only the ports required by the application.
-- Jenkins credentials should be stored securely rather than hardcoded into pipeline scripts.
-- Docker containers should be configured with appropriate restart policies.
-- AWS billing and resource usage should be monitored regularly.
-
-## 13. Current Implementation Scope and Limitations
-
-The following implementation details are important when evaluating the project:
-
-- Jenkins, Docker, Ansible and the website run on a single EC2 instance.
-- Ansible performs local deployment rather than remote deployment to a separate application server.
-- Docker images are built locally on the EC2 host.
-- The current Jenkinsfile does not publish images to Docker Hub or another container registry.
-- Poll SCM is configured through the Jenkins job settings.
-- The initial deployment and local HTTP response have been verified.
-- A subsequent GitHub change triggering a successful automatic redeployment should be separately tested before claiming that end-to-end behavior as verified.
-- Terraform is not currently used to provision this EC2 instance.
-
-These choices keep the implementation straightforward while demonstrating the core containerization and CI/CD workflow.
-
-## 14. Future Improvements
-
-The following enhancements can be considered in future iterations:
-
-1. Provision AWS infrastructure using Terraform.
-2. Push versioned Docker images to Docker Hub or Amazon ECR.
-3. Separate Jenkins and application workloads into different EC2 instances.
-4. Replace SCM polling with a GitHub webhook.
-5. Introduce automated application tests before deployment.
-6. Add HTTPS using a domain name and TLS certificate.
-7. Implement monitoring and alerting using AWS CloudWatch.
-8. Improve deployment reliability through health checks and rollback support.
-
-## 15. Conclusion
-
-This project demonstrates the implementation of a CI/CD workflow for a responsive website using Jenkins, Docker, Ansible, Nginx and AWS EC2.
-
-The website is containerized and deployed on an Ubuntu-based EC2 instance. Jenkins automates Docker image creation, Ansible manages the container deployment, and an HTTP check verifies the application response.
-
-The implementation provides practical exposure to Linux administration, cloud hosting, containerization, deployment automation and CI/CD pipeline configuration.
-
----
-
-**Project Repository:** https://github.com/Guhan05/Website-Responsive-CICD-nginx
-
-**Live Application:** http://3.27.237.83/
-
-**Author:** Guhan M
+Guhan M
