@@ -6,10 +6,14 @@ on:
       - main
     paths:
       - "terraform/**"
+      - "docker-compose.yml"
+      - ".env*.example"
       - ".github/workflows/validate-terraform.yml"
   pull_request:
     paths:
       - "terraform/**"
+      - "docker-compose.yml"
+      - ".env*.example"
       - ".github/workflows/validate-terraform.yml"
 
 jobs:
@@ -35,3 +39,11 @@ jobs:
 
       - name: Validate Terraform configuration
         run: terraform validate
+
+      - name: Validate development Compose configuration
+        working-directory: .
+        run: docker compose --env-file .env.development.example config --quiet
+
+      - name: Validate production Compose configuration
+        working-directory: .
+        run: docker compose --env-file .env.production.example config --quiet
