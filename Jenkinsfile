@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = 'instantprachi/website-responsive-cicd-nginx'
+        IMAGE_NAME = 'guhan05/website-responsive-cicd-nginx'
         CONTAINER_NAME = 'website-container'
     }
 
