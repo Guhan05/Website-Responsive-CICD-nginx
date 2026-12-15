@@ -55,7 +55,7 @@ The application is deployed on one EC2 host. Jenkins builds the Docker image and
 ```mermaid
 flowchart TB
     DEV[Developer] -->|Push source changes| GH[GitHub main branch]
-    GH -->|SCM polling configured| J[Jenkins pipeline]
+    GH -->|Push webhook| J[Jenkins pipeline]
     subgraph EC2[Single AWS EC2 instance]
       J -->|Build image| D[Docker Engine]
       J -->|Execute playbook| A[Ansible]
@@ -143,10 +143,10 @@ The live website is available at http://3.27.237.83/.
 | Terraform formatting | Passed GitHub Actions |
 | Terraform validation | Passed GitHub Actions |
 | Docker Compose | Development and production configuration checks passed in GitHub Actions; no containers were started by these checks |
-| GitHub webhook | Requires final endpoint, network and push-trigger test |
+| GitHub webhook | Push to `main` triggered Jenkins build #11; build completed with SUCCESS and cause shown as GitHub push |
 | Live website | Previously confirmed accessible by the project owner |
 
-A successful Jenkins pipeline confirms that its configured stages completed without a pipeline failure. The webhook and Docker Compose checks should be separately demonstrated before marking those items complete.
+Jenkins build #11 was triggered by an actual push to the GitHub `main` branch through the configured webhook and completed with SUCCESS. Poll SCM was then disabled, leaving webhook-based triggering active. Docker Compose configuration checks were performed in GitHub Actions; they did not start containers.
 
 ## 9. Security Considerations
 
@@ -163,7 +163,7 @@ A successful Jenkins pipeline confirms that its configured stages completed with
 - Jenkins and the application share one EC2 instance; a production architecture would normally separate CI and application workloads.
 - The current Ansible playbook performs local deployment rather than remote deployment to a separate application server.
 - The Terraform configuration is validated but has not provisioned the current live instance.
-- GitHub webhook delivery requires final configuration and an end-to-end push test.
+- GitHub webhook triggering has been verified with a push to `main`; the Jenkins job uses event-driven triggering with Poll SCM disabled.
 - HTTPS, automated application tests, monitoring and rollback support can be added in future iterations.
 
 ## 11. Conclusion
