@@ -84,7 +84,9 @@ The Compose definition is in `docker-compose.yml`. It reads the image, tag, cont
 - Production example: `.env.production.example` (port 80, container name website-production)
 - General template: `.env.example`
 
-Example configuration validation (does not start or change containers):
+The development and production Compose configurations both pass automated syntax/configuration validation in GitHub Actions. The checks do not start or change containers.
+
+Example local validation (does not start or change containers):
 
 ```bash
 docker compose --env-file .env.development.example config --quiet
