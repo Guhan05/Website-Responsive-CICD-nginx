@@ -139,6 +139,9 @@ GitHub webhook delivery to Jenkins still needs to be configured and tested befor
 │   ├── outputs.tf
 │   ├── user_data.sh
 │   └── README.md
+├── docs/
+│   ├── PROJECT_REPORT.md
+│   └── DEMO_SCRIPT.md
 ├── css/
 ├── images/
 ├── js/
