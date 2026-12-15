@@ -1,6 +1,6 @@
 services:
   nginx:
-    image: ${IMAGE_NAME:-instantprachi/website-responsive-cicd-nginx}:${IMAGE_TAG:-latest}
+    image: ${IMAGE_NAME:-guhan05/website-responsive-cicd-nginx}:${IMAGE_TAG:-latest}
     container_name: ${CONTAINER_NAME:-website-container}
     ports:
       - "${HOST_PORT:-80}:80"
