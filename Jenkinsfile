@@ -1,16 +1,15 @@
-
 pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = 'website-responsive-cicd-nginx'
+        IMAGE_NAME = 'instantprachi/website-responsive-cicd-nginx'
         CONTAINER_NAME = 'website-container'
     }
 
     stages {
         stage('Checkout') {
             steps {
-                echo 'Source code checked out from GitHub'
+                echo 'Source code checked out by Jenkins SCM configuration'
             }
         }
 
@@ -23,6 +22,30 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 sh 'docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} .'
+            }
+        }
+
+        stage('Login to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKERHUB_USER',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
+                )]) {
+                    sh '''
+                        echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
+                    '''
+                }
+            }
+        }
+
+        stage('Push Image to Docker Hub') {
+            steps {
+                sh '''
+                    docker push ${IMAGE_NAME}:${BUILD_NUMBER}
+                    docker tag ${IMAGE_NAME}:${BUILD_NUMBER} ${IMAGE_NAME}:latest
+                    docker push ${IMAGE_NAME}:latest
+                '''
             }
         }
 
@@ -49,6 +72,9 @@ pipeline {
         }
         failure {
             echo 'CI/CD pipeline failed. Check the console output.'
+        }
+        always {
+            sh 'docker logout || true'
         }
     }
 }
